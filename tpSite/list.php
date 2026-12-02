@@ -40,19 +40,24 @@ include_once "alert.php";
 
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px;">
 
-      <?php foreach ($movies as $movie) { ?>
-        <div class="card" style="width: 18rem;">
-          <!-- htmlspecialchars : encapsuler les données provenant de l'extérieur pour éviter les injections malveillantes -->
-          <?php if (!empty($movie[MOVIE_PICTURE_KEYNAME])) { ?>
-              <img class="card-img-top" src="<?= PICTURES_FOLDER_PATH . htmlspecialchars($movie[MOVIE_PICTURE_KEYNAME]) ?>" alt="<?= htmlspecialchars($movie[MOVIE_TITLE_KEYNAME]) ?>">
-          <?php } ?>
-          <div class="card-body">
-            <h5 class="card-title"><?= htmlspecialchars($movie[MOVIE_TITLE_KEYNAME]) ?></h5>
-            <p class="card-text"><?= htmlspecialchars($movie[MOVIE_SUMMARY_KEYNAME]) ?></p>
-            <a href="details.php?id=<?= $movie[MOVIE_ID_KEYNAME] ?>" class="btn btn-primary">Consulter</a>
+      <?php 
+      if (isset($movies)) {
+        foreach ($movies as $movie) { ?>
+          <div class="card" style="width: 18rem;">
+            <!-- htmlspecialchars : encapsuler les données provenant de l'extérieur pour éviter les injections malveillantes -->
+            <?php if (!empty($movie[MOVIE_PICTURE_KEYNAME])) { ?>
+                <img class="card-img-top" src="<?= PICTURES_FOLDER_PATH . htmlspecialchars($movie[MOVIE_PICTURE_KEYNAME]) ?>" alt="<?= htmlspecialchars($movie[MOVIE_TITLE_KEYNAME]) ?>">
+            <?php } ?>
+            <div class="card-body">
+              <h5 class="card-title"><?= htmlspecialchars($movie[MOVIE_TITLE_KEYNAME]) ?></h5>
+              <p class="card-text"><?= htmlspecialchars($movie[MOVIE_SUMMARY_KEYNAME]) ?></p>
+              <a href="details.php?id=<?= $movie[MOVIE_ID_KEYNAME] ?>" class="btn btn-primary">Consulter</a>
+            </div>
           </div>
-        </div>
-      <?php } ?>
+      <?php 
+        }
+      }
+      ?>
 
     </div>
   </main>

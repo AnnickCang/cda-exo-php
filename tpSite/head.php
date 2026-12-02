@@ -12,20 +12,18 @@
   $alertSuccess = null;
 
   try {
-    /*
-    Connexion à la base de données :
-      - DSN : adresse de la bdd et son nom (plus d'autres infos si besoin)
-      - identifiant de connexion
-      - password
-    */
+
     $db = new PDO('mysql:host=localhost;dbname=netfloux;charset=utf8', 'root', '',
       [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, // pour gérer les erreurs
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // pour récupérer les infos dans un tableau associatif
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
       ]
     );
+
   } catch (PDOException $e) {
+
     echo 'Erreur : ' . $e->getMessage();
+
   }
 ?>
 

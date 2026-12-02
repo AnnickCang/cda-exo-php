@@ -34,6 +34,10 @@ const BTN_TXT_SAVE_RANK = "Enregistrer la note";
 const BTN_TXT_MOVIE_MARK_AS_SEEN = "Marquer comme vu";
 const BTN_TXT_MOVIE_MARK_AS_NOT_SEEN = "Marquer comme non vu";
 
+const MSG_MOVIE_MARKED_AS_SEEN = "Le film a été marqué comme vu.";
+const MSG_MOVIE_MARKED_AS_NOT_SEEN = "Le film a été marqué comme non vu.";
+const MSG_MOVIE_RANKED = "Le film a bien été noté.";
+
 
 if (!isset($_SESSION[SESSION_USER])) {
   header(LOCATION_SIGNIN);
@@ -103,6 +107,8 @@ if (isset($_POST[BTN_SEEN_STATUS])) {
       $request = $db->prepare('UPDATE movie SET movie_is_watched = ? WHERE movie_id = ?');
       $request->execute([0, $_GET[GP_MOVIE_ID]]);
 
+      $alertSuccess = MSG_MOVIE_MARKED_AS_NOT_SEEN;
+
   } catch (PDOException $e) {
 
       echo ERR_START_MSG . $e->getMessage();
@@ -116,6 +122,8 @@ if (isset($_POST[BTN_NOT_SEEN_STATUS])){
 
       $request = $db->prepare('UPDATE movie SET movie_is_watched = ? WHERE movie_id = ?');
       $request->execute([1, $_GET[GP_MOVIE_ID]]);
+
+      $alertSuccess = MSG_MOVIE_MARKED_AS_SEEN;
 
   } catch (PDOException $e) {
 
@@ -139,6 +147,8 @@ if (isset($_POST[BTN_RANK])) {
 
         $request = $db->prepare('UPDATE movie SET movie_rank = ? WHERE movie_id = ?');
         $request->execute([$rank, $_GET[GP_MOVIE_ID]]);
+
+        $alertSuccess = MSG_MOVIE_RANKED;
 
     }
   } catch (PDOException $e) {
@@ -191,13 +201,19 @@ require_once "alert.php";
           </div>
           <div id="libelles">
             <ul class="list-group">
-              <!-- Résumé du film -->
+              <!-----------------
+              ** RESUME DU FILM **
+              ------------------->
               <li class="list-group-item"><?= htmlspecialchars($movie[MOVIE_SUMMARY_KEYNAME]) ?></li>
               
-              <!-- Catégorie du film -->
+              <!---------------------
+              ** CATEGORIE DU FILM **
+              ----------------------->
               <li class="list-group-item"><?= htmlspecialchars($movie[MOVIE_CATEGORY_KEYNAME]) ?></li>
               
-              <!-- Film vu ou pas vu -->
+              <!---------------------
+              ** FILM VU OU PAS VU **
+              ----------------------->
               <li class="list-group-item"><?= $movie[MOVIE_IS_WATCHED_KEYNAME] === 0 ? MSG_MOVIE_NOT_SEEN : MSG_MOVIE_SEEN ?>
                 <form action="" method="post">
                   <?php
@@ -208,29 +224,34 @@ require_once "alert.php";
                 </form>
               </li>
 
-              <!-- Notation du film -->
+              <!--------------------
+              ** NOTATION DU FILM **
+              ---------------------->
               <li class="list-group-item">Note :
                 <?php
-                  $compteurEtoiles = 0;
-                  for ($i = 0; $i < $movie[MOVIE_RANK_KEYNAME]; $i++) { ?>
-                    <img src="public/icones/star-solid-full.svg" alt="pas d'etoile">
-                  <?php 
-                    $compteurEtoiles++;
+                  $selectedRank = 0;
+                  if ($movie[MOVIE_RANK_KEYNAME] === 0) {
+                      echo "Pas de note";
+                  } else {
+                      $compteurEtoiles = 0;
+                      for ($i = 0; $i < $movie[MOVIE_RANK_KEYNAME]; $i++) { ?>
+                        <img src="public/icones/star-solid-full.svg" alt="pas d'etoile">
+                      <?php 
+                        $compteurEtoiles++;
+                      }
+                      for ($i = $compteurEtoiles; $i < MAX_STARS; $i++) { ?>
+                        <img src="public/icones/star-regular-full.svg" alt="pas d'etoile">
+                      <?php
+                      }
+                      $selectedRank = $movie[MOVIE_RANK_KEYNAME];
                   }
-                  for ($i = $compteurEtoiles; $i < MAX_STARS; $i++) { ?>
-                    <img src="public/icones/star-regular-full.svg" alt="pas d'etoile">
-                  <?php
-                  }
-                  $selectedRank = $movie[MOVIE_RANK_KEYNAME];
                   ?>
 
                   <form action="" method="post">
                     <div class="form-group">
                       <label for=<?= RANK ?>><?= LBL_RANK ?></label>
                       <select class="form-control" name=<?= RANK ?> id=<?= RANK ?>>
-                        <?php if ($selectedRank === 0) { ?>
-                          <option value=0 selected>pas de note</option>
-                        <?php }
+                        <?php 
                         for($i = 0; $i < MAX_STARS; $i++) { ?>
                           <option
                             value="<?= ($i + 1) ?>"
@@ -249,10 +270,14 @@ require_once "alert.php";
                   </form>
               </li>
               
-              <!-- Durée du film -->
+              <!-----------------
+              ** DUREE DU FILM **
+              ------------------->
               <li class="list-group-item">Durée : <?= htmlspecialchars($movie[MOVIE_TIME_KEYNAME]) ?></li>
 
-              <!-- Trailer du film -->
+              <!-------------------
+              ** TRAILER DU FILM **
+              --------------------->
               <?php
                 $trailerIdPosition = strpos(htmlspecialchars($movie[MOVIE_TRAILER_KEYNAME]), TRAILER_ID_START_WITH);
                 if ($trailerIdPosition) {
@@ -273,10 +298,15 @@ require_once "alert.php";
                   <li class="list-group-item"><?= MSG_NO_TRAILER ?></li>
                 <?php } ?>
 
-              <!-- Année du film -->
+              <!-----------------
+              ** ANNEE DU FILM **
+              ------------------->
               <li class="list-group-item">Année : <?= htmlspecialchars($movie[MOVIE_YEAR_KEYNAME]) ?></li>
             </ul>
 
+            <!---------------------------------
+            ** MODIFIER OU SUPPRIMER LE FILM **
+            ----------------------------------->
             <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
                 <?php $btnSize = 100; ?>
                 <!-- Modifier le film -->

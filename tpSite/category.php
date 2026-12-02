@@ -58,7 +58,7 @@ if (isset($_POST[GP_ADD_CATEGORY])) {
               $request->execute([$_POST[GP_CATEGORY], 0]);
 
               // Rechargement de la page pour vider $_POST et $_GET
-              header(LOCATION_CATEGORY);
+              header(LOCATION_CATEGORY. "?" . GP_CATEGORY_ACTION . "=" . TypeAction::AddCategory->value);
               exit;
 
             }
@@ -106,7 +106,7 @@ if (isset($_GET[GP_EDIT_CATEGORY])) {
             $request->execute([$_POST[GP_CATEGORY], $_GET[GP_EDIT_CATEGORY]]);
 
             // Rechargement de la page pour vider $_POST et $_GET
-            header(LOCATION_CATEGORY);
+            header(LOCATION_CATEGORY. "?" . GP_CATEGORY_ACTION . "=" . TypeAction::UpdateCategoryName->value);
             exit;
 
         } catch(PDOException $e) {
@@ -144,7 +144,7 @@ if (isset($_POST[GP_ARCHIVE])) {
             $request = $db->prepare('UPDATE category SET category_is_archived = ? WHERE category_id = ?');
             $request->execute([$isArchived, $_POST[GP_ARCHIVE]]);
 
-            $action = $isArchived === 1 ? TypeAction::ArchiveCategory : TypeAction::ActivateCategory;
+            $action = $isArchived === 1 ? TypeAction::ArchiveCategory->value : TypeAction::ActivateCategory->value;
         }
 
         // Rechargement de la page pour vider $_POST et $_GET
@@ -164,11 +164,11 @@ if (isset($_POST[GP_ARCHIVE])) {
 if (isset($_GET[GP_CATEGORY_ACTION])) {
 
     $message = match($_GET[GP_CATEGORY_ACTION]) {
-        TypeAction::AddCategory         => MSG_CATEGORY_ADDED,
-        TypeAction::UpdateCategoryName  => MSG_CATEGORY_UPDATED,
-        TypeAction::ActivateCategory    => MSG_CATEGORY_ACTIVATED,
-        TypeAction::ArchiveCategory     => MSG_CATEGORY_ARCHIVED,
-        default                         => ""
+        strval(TypeAction::AddCategory->value)         => MSG_CATEGORY_ADDED,
+        strval(TypeAction::UpdateCategoryName->value)  => MSG_CATEGORY_UPDATED,
+        strval(TypeAction::ActivateCategory->value)    => MSG_CATEGORY_ACTIVATED,
+        strval(TypeAction::ArchiveCategory->value)     => MSG_CATEGORY_ARCHIVED,
+        default                                        => ""
     };
 
     $alertSuccess = $message;
@@ -208,7 +208,7 @@ require_once "alert.php";
                 name="<?= GP_CATEGORY ?>"
                 id="<?= GP_CATEGORY ?>"
                 <?php if (isset($categoryEdited)) { ?>
-                    value="<?= $categoryEdited ?>"
+                    value="<?= htmlspecialchars($categoryEdited) ?>"
                 <?php } ?>
                 style="margin-bottom: 10px;"
           >
@@ -238,30 +238,36 @@ require_once "alert.php";
         </tr>
       </thead>
       <tbody>
-        <?php foreach($categories as $category) { ?>
+        <?php 
+        
+        if (isset($categories) && $categories) {
+            foreach($categories as $category) { ?>
                 <tr>
-                  <td>
-                      <a style="font-size: 10px;" href="category.php?<?= GP_EDIT_CATEGORY ?>=<?= htmlspecialchars($category[CATEGORY_ID_KEYNAME]) ?>">Modifier</a>
-                      <?= htmlspecialchars($category[CATEGORY_NAME_KEYNAME]) ?>
-                  </td>
+                <td>
+                    <a style="font-size: 10px;" href="category.php?<?= GP_EDIT_CATEGORY ?>=<?= htmlspecialchars($category[CATEGORY_ID_KEYNAME]) ?>">Modifier</a>
+                    <?= htmlspecialchars($category[CATEGORY_NAME_KEYNAME]) ?>
+                </td>
 
-                  <?php 
-                      $status = $category[CATEGORY_IS_ARCHIVED_KEYNAME] === 0 ? ACTIVE : ARCHIVED;
-                      $action = $status === ACTIVE ? ARCHIVE : ACTIVATE;
-                      $btnStyle = $action === ACTIVATE ? "btn-primary" : "btn-secondary";
-                  ?>
-                  <td>
-                      <div style="display: flex; justify-content: space-between;">
-                          <span><?= $status ?></span>
-                          <form action="" method="post" style="display: inline-block;">
-                              <button type="submit" class="btn <?= $btnStyle ?>" name="<?= GP_ARCHIVE ?>" value="<?= $category[CATEGORY_ID_KEYNAME] ?>" style="width: 100px;">
-                                  <?= $action ?>
-                              </button>
-                          </form>
-                      </div>
-                  </td>
+                <?php 
+                    $status = $category[CATEGORY_IS_ARCHIVED_KEYNAME] === 0 ? ACTIVE : ARCHIVED;
+                    $action = $status === ACTIVE ? ARCHIVE : ACTIVATE;
+                    $btnStyle = $action === ACTIVATE ? "btn-primary" : "btn-secondary";
+                ?>
+                <td>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span><?= $status ?></span>
+                        <form action="" method="post" style="display: inline-block;">
+                            <button type="submit" class="btn <?= $btnStyle ?>" name="<?= GP_ARCHIVE ?>" value="<?= $category[CATEGORY_ID_KEYNAME] ?>" style="width: 100px;">
+                                <?= $action ?>
+                            </button>
+                        </form>
+                    </div>
+                </td>
                 </tr>
-        <?php } ?>
+        <?php 
+            } 
+        }
+        ?>
       </tbody>
     </table>
 

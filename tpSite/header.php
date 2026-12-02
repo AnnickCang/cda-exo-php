@@ -40,7 +40,7 @@ require_once "common-const.php";
             <div class="dropdown-menu" aria-labelledby="navbarDropdown">
               <!-- Si une session existe pour un utilisateur, on affiche le menu déconnexion
                sinon on affiche les menus connexion et créer un compte
-                -->
+              -->
               <?php if(!isset($_SESSION[SESSION_USER])) { ?>
                 <a class="dropdown-item" href="signin.php">Connexion</a>
                 <a class="dropdown-item" href="signup.php">Création de compte</a>
@@ -52,7 +52,7 @@ require_once "common-const.php";
           <!-- Affichage du pseudo seulement pour un utilisateur connecté -->
           <?php if(isset($_SESSION[SESSION_USER])) { ?>
             <li class="nav-item">
-              <a class="nav-link disabled" href="#"><?= $_SESSION[SESSION_USER][GP_USER_PSEUDO] ?></a>
+              <a class="nav-link disabled" href="#"><?= htmlspecialchars($_SESSION[SESSION_USER][GP_USER_PSEUDO]) ?></a>
             </li>
           <?php } ?>
         </ul>
